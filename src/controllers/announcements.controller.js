@@ -10,12 +10,18 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 })
 
-/**
- * Upload file to Cloudinary and remove local temp file
- * @param {string} filePath - path to local temp file
- * @returns {string} - Cloudinary secure URL
- */
 const uploadToCloudinary = async (filePath) => {
+  const isMock = !process.env.CLOUDINARY_CLOUD_NAME || 
+                 process.env.CLOUDINARY_CLOUD_NAME === 'your_cloud_name' ||
+                 !process.env.CLOUDINARY_API_KEY ||
+                 process.env.CLOUDINARY_API_KEY === 'your_api_key'
+
+  if (isMock) {
+    logger.warn('Cloudinary is not configured or uses placeholders. Using mock URL fallback.')
+    await unlink(filePath)
+    return `https://res.cloudinary.com/mock_cloud/image/upload/v123456789/announcements/mock_${Date.now()}.png`
+  }
+
   const result = await cloudinary.uploader.upload(filePath, {
     folder: 'announcements',
   })
@@ -23,6 +29,7 @@ const uploadToCloudinary = async (filePath) => {
   await unlink(filePath)
   return result.secure_url
 }
+
 
 // GET /announcements
 export const getAnnouncements = async (req, res) => {
