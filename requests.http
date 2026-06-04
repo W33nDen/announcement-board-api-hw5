@@ -1,0 +1,323 @@
+### ===================================
+### Auth - Register
+### ===================================
+
+### Register User 1
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123",
+  "name": "Test User 1"
+}
+
+### Register User 2
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "username": "test_user2",
+  "password": "password456",
+  "name": "Test User 2"
+}
+
+### Register - duplicate username (should return 409)
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123",
+  "name": "Duplicate"
+}
+
+### ===================================
+### Auth - Login
+### ===================================
+
+### Login User 1
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Login with wrong password (should return 401)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "WRONG"
+}
+
+### Login unknown user (should return 401)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "unknown_user",
+  "password": "password123"
+}
+
+### ===================================
+### Auth - Profile (GET /auth/me)
+### ===================================
+
+### Get profile with valid token (replace {{accessToken}})
+GET http://localhost:3000/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Get profile without token (should return 401)
+GET http://localhost:3000/auth/me
+
+### ===================================
+### Auth - Refresh Token
+### ===================================
+
+### Refresh token (replace {{refreshToken}})
+POST http://localhost:3000/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### ===================================
+### Auth - Logout
+### ===================================
+
+### Logout (replace {{accessToken}})
+POST http://localhost:3000/auth/logout
+Authorization: Bearer {{accessToken}}
+
+### ===================================
+### Announcements - Public (no auth required)
+### ===================================
+
+### Get all announcements
+GET http://localhost:3000/announcements
+
+### Get all announcements with search
+GET http://localhost:3000/announcements?search=ноутбук
+
+### Get all announcements with sorting
+GET http://localhost:3000/announcements?sort=oldest
+
+### Get all announcements with pagination
+GET http://localhost:3000/announcements?page=2
+
+### Get announcement by ID
+GET http://localhost:3000/announcements/1
+
+### ===================================
+### Announcements - Protected (require auth)
+### ===================================
+
+### Create announcement WITHOUT photo (JSON, replace {{accessToken}})
+POST http://localhost:3000/announcements
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Продам велосипед Trek",
+  "description": "Trek у відмінному стані, мало використовувався",
+  "price": 8500,
+  "category": "sale",
+  "contactInfo": "veloman@gmail.com"
+}
+
+### Create announcement WITH photo (multipart/form-data, replace {{accessToken}})
+POST http://localhost:3000/announcements
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=----FormBoundary
+
+------FormBoundary
+Content-Disposition: form-data; name="title"
+
+Продам ноутбук ASUS
+------FormBoundary
+Content-Disposition: form-data; name="description"
+
+Відмінний стан, 16GB RAM, SSD 512GB, батарея тримає 6 годин
+------FormBoundary
+Content-Disposition: form-data; name="price"
+
+18000
+------FormBoundary
+Content-Disposition: form-data; name="category"
+
+sale
+------FormBoundary
+Content-Disposition: form-data; name="contactInfo"
+
+laptop@test.com
+------FormBoundary
+Content-Disposition: form-data; name="image"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./test-image.jpg
+------FormBoundary--
+
+### Create announcement without token (should return 401)
+POST http://localhost:3000/announcements
+Content-Type: application/json
+
+{
+  "title": "Unauthorized announcement",
+  "description": "This should not work at all",
+  "price": 100,
+  "category": "other",
+  "contactInfo": "test@test.com"
+}
+
+### Update announcement with photo (replace {{accessToken}} and ID)
+PATCH http://localhost:3000/announcements/1
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=----FormBoundary
+
+------FormBoundary
+Content-Disposition: form-data; name="price"
+
+7500
+------FormBoundary
+Content-Disposition: form-data; name="image"; filename="updated.jpg"
+Content-Type: image/jpeg
+
+< ./test-image.jpg
+------FormBoundary--
+
+### Update another user's announcement (should return 403, replace with user2 token)
+PATCH http://localhost:3000/announcements/1
+Authorization: Bearer {{accessToken2}}
+Content-Type: application/json
+
+{
+  "price": 1
+}
+
+### Delete another user's announcement (should return 403)
+DELETE http://localhost:3000/announcements/1
+Authorization: Bearer {{accessToken2}}
+
+### Delete own announcement (replace {{accessToken}})
+DELETE http://localhost:3000/announcements/1
+Authorization: Bearer {{accessToken}}
+
+### ===================================
+### Rate Limiting Test
+### Надішліть ці запити швидко один за одним.
+### Після 10 запитів за 15 хвилин з однієї IP
+### сервер поверне 429 "Too many requests".
+### ===================================
+
+### Rate limit test 1
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 2
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 3
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 4
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 5
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 6
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 7
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 8
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 9
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 10
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 11 (should return 429 Too Many Requests)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
+
+### Rate limit test 12 (should also return 429)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "test_user1",
+  "password": "password123"
+}
